@@ -1,0 +1,48 @@
+name: Apply
+
+# Promotes merged changes through dev, then staging, then prod.
+# Add required reviewers to the staging and prod GitHub environments to gate each step.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "platform/**"
+      - "modules/**"
+      - "environments/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply
+  cancel-in-progress: false
+
+jobs:
+  dev:
+    if: vars.AWS_APPLY_ROLE_ARN != ''
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: dev
+
+  staging:
+    needs: dev
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: staging
+
+  prod:
+    needs: staging
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: prod
