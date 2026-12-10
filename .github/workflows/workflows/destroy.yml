@@ -1,0 +1,31 @@
+name: Destroy
+
+# Manual tear-down to stop paying for an environment you are not using.
+# Prod is deliberately not offered here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to destroy
+        required: true
+        type: choice
+        options: [dev, staging]
+      confirm:
+        description: Type the environment name again to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  destroy:
+    if: inputs.confirm == inputs.environment && vars.AWS_APPLY_ROLE_ARN != ''
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: ${{ inputs.environment }}
+      action: destroy
