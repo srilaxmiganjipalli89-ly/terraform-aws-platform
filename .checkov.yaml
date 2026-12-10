@@ -1,0 +1,31 @@
+# Checkov configuration. Every skipped check is listed with the reason it does not apply,
+# so reviewers can see each trade-off instead of a silent soft-fail.
+framework:
+  - terraform
+  - github_actions
+compact: true
+quiet: true
+skip-path:
+  - .terraform
+skip-check:
+  # State bucket: cross-region replication is out of scope for a single-region demo.
+  - CKV_AWS_144
+  # State bucket: SSE-S3 (AES256) is used instead of a customer KMS key to keep setup simple.
+  - CKV_AWS_145
+  # State bucket: event notifications are not needed for Terraform state.
+  - CKV2_AWS_62
+  # State bucket: access logging needs a separate log bucket, left out to keep bootstrap small.
+  - CKV_AWS_18
+  # Log groups: CloudWatch encrypts at rest by default; a KMS key can be passed via flow_log_kms_key_arn.
+  - CKV_AWS_158
+  # KMS key for EKS secrets uses the default key policy (account root), which is AWS's documented default.
+  - CKV2_AWS_64
+  # Apply role uses AdministratorAccess by default so the demo can create IAM roles for EKS.
+  # The README calls this out; apply_policy_arns lets you scope it down.
+  - CKV_AWS_274
+  # Public API CIDRs are set per environment in tfvars; prod disables the public endpoint entirely.
+  - CKV_AWS_38
+  # AZ list is sliced to a fixed count (az_count), so a newly added zone cannot change the subnets in use.
+  - CKV_AWS_394
+  # The manual destroy workflow needs inputs to pick and confirm the environment; it never builds artifacts.
+  - CKV_GHA_7
