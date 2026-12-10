@@ -1,7 +1,15 @@
 # Unit tests for the VPC module. They run against a mocked AWS provider,
 # so they need no AWS account and cost nothing: `terraform test` in modules/vpc.
 
-mock_provider "aws" {}
+mock_provider "aws" {
+  # Mocked data sources return random strings by default; IAM resources validate
+  # their policy arguments as JSON, so give policy documents a valid JSON body.
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
+    }
+  }
+}
 
 variables {
   name = "test"
