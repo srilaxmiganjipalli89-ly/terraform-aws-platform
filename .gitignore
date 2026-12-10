@@ -1,0 +1,25 @@
+# Terraform working files
+.terraform/
+*.tfplan
+tfplan
+plan.txt
+crash.log
+crash.*.log
+
+# State must never be committed; it can contain secrets
+*.tfstate
+*.tfstate.*
+
+# Local variable files (environment tfvars are committed on purpose)
+bootstrap/terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
